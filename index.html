@@ -1,1 +1,737 @@
-<center><h1>openpgpkey.schiller.engineer</h1></<center>
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>openpgpkey.schiller.engineer — OpenPGP Web Key Directory (WKD)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#060a13',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtiles technisches Raster für den Hintergrund */
+    .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 min-h-screen flex flex-col relative overflow-x-hidden">
+  <!-- Dekorativer Hintergrund mit Raster und sanftem Glow -->
+  <div class="pointer-events-none fixed inset-0 bg-grid-pattern z-0"></div>
+  <div class="pointer-events-none fixed -top-40 left-1/2 -translate-x-1/2 w-[48rem] h-[24rem] rounded-full bg-emerald-500/10 blur-3xl z-0"></div>
+  <div class="pointer-events-none fixed top-1/3 right-0 w-[28rem] h-[28rem] rounded-full bg-cyan-500/10 blur-3xl z-0"></div>
+
+  <!-- Header mit Domain-Badge, Statusindikator und Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Inline-SVG Schlüsselsymbol -->
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+          <a href="#" class="font-mono text-sm sm:text-base font-semibold text-white tracking-tight hover:text-emerald-300 transition-colors truncate">
+            openpgpkey.schiller.engineer
+          </a>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            WKD Aktiv
+          </span>
+        </div>
+      </div>
+
+      <!-- Hauptnavigation -->
+      <nav aria-label="Hauptnavigation" class="hidden md:flex items-center gap-1 text-sm text-slate-300">
+        <a href="#ueberblick" class="px-3 py-2 rounded-lg hover:text-white hover:bg-slate-800/70 transition-colors">Überblick</a>
+        <a href="#funktionsweise" class="px-3 py-2 rounded-lg hover:text-white hover:bg-slate-800/70 transition-colors">Funktionsweise</a>
+        <a href="#nutzung" class="px-3 py-2 rounded-lg hover:text-white hover:bg-slate-800/70 transition-colors">Nutzung &amp; WKD-Pfad</a>
+        <a href="#vor-und-nachteile" class="px-3 py-2 rounded-lg hover:text-white hover:bg-slate-800/70 transition-colors">Vor- &amp; Nachteile</a>
+      </nav>
+    </div>
+
+    <!-- Kompakte Mobil-Navigation -->
+    <nav aria-label="Mobile Navigation" class="flex md:hidden items-center justify-around border-t border-slate-800/60 bg-slate-950/95 px-2 py-1.5 text-xs text-slate-300 overflow-x-auto">
+      <a href="#ueberblick" class="px-2.5 py-1.5 rounded-md hover:text-white hover:bg-slate-800/70 whitespace-nowrap">Überblick</a>
+      <a href="#funktionsweise" class="px-2.5 py-1.5 rounded-md hover:text-white hover:bg-slate-800/70 whitespace-nowrap">Schritte</a>
+      <a href="#nutzung" class="px-2.5 py-1.5 rounded-md hover:text-white hover:bg-slate-800/70 whitespace-nowrap">GPG &amp; Pfad</a>
+      <a href="#vor-und-nachteile" class="px-2.5 py-1.5 rounded-md hover:text-white hover:bg-slate-800/70 whitespace-nowrap">Bewertung</a>
+    </nav>
+  </header>
+
+  <main class="relative z-10 flex-1">
+    <!-- Hero-Bereich mit Erklärung und interaktivem WKD / GPG Command Builder -->
+    <section id="nutzung" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-14 lg:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- Linke Spalte: Einführung & Endpunkt-Info -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-mono">
+            <span>RFC 9580 / Web Key Directory</span>
+            <span class="text-cyan-500">•</span>
+            <span>schiller.engineer</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+            OpenPGP Web Key Directory für <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">schiller.engineer</span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Das <strong class="text-white font-semibold">Web Key Directory (WKD)</strong> ermöglicht das automatische, verifizierte Auffinden öffentlicher OpenPGP-Schlüssel über HTTPS – ohne manuelles Suchen auf öffentlichen Keyservern. Öffentliche Schlüssel für <span class="font-mono text-emerald-300">@schiller.engineer</span> werden strukturiert über den standardisierten Pfad bereitgestellt:
+          </p>
+
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="font-mono text-xs sm:text-sm text-cyan-300 break-all">
+              https://openpgpkey.schiller.engineer/.well-known/openpgpkey/
+            </div>
+            <button
+              type="button"
+              onclick="copyText('https://openpgpkey.schiller.engineer/.well-known/openpgpkey/', 'Endpoint-URL kopiert')"
+              class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors shrink-0 border border-slate-700"
+            >
+              URL kopieren
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="rounded-xl bg-slate-900/60 border border-slate-800/90 p-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">Verfahren</div>
+              <div class="text-sm font-semibold text-white">Direct &amp; Advanced WKD</div>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                Auslieferung über TLS-gesichertes HTTPS direkt von der Subdomain <span class="font-mono text-slate-300">openpgpkey.schiller.engineer</span>.
+              </p>
+            </div>
+            <div class="rounded-xl bg-slate-900/60 border border-slate-800/90 p-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-cyan-400 mb-1">Client-Unterstützung</div>
+              <div class="text-sm font-semibold text-white">GnuPG &amp; Thunderbird</div>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                Nahtloser Abruf beim Verfassen verschlüsselter E-Mails ohne manuellen Schlüsselaustausch.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rechte Spalte: Interaktiver WKD-Lookup & GPG Command Builder -->
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl shadow-black/40 p-5 sm:p-6 space-y-5">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
+              <div>
+                <h2 class="text-lg font-semibold text-white">Interaktiver WKD- &amp; GPG-Assistent</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                  Local-Part eingeben, um GnuPG-Befehl und WKD-Hash-Pfad für <span class="font-mono text-slate-300">schiller.engineer</span> zu berechnen.
+                </p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 font-mono text-xs shrink-0">
+                SHA-1 + Z-Base32
+              </span>
+            </div>
+
+            <!-- Eingabefeld für Local-Part -->
+            <div class="space-y-2">
+              <label for="localPartInput" class="block text-xs font-medium uppercase tracking-wider text-slate-300">
+                E-Mail Local-Part (@schiller.engineer)
+              </label>
+              <div class="flex items-stretch rounded-xl bg-slate-950 border border-slate-700 focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/20 overflow-hidden transition-all">
+                <input
+                  id="localPartInput"
+                  type="text"
+                  value="sascha"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Local-Part der E-Mail-Adresse"
+                  placeholder="z. B. sascha"
+                  class="w-full bg-transparent px-3.5 py-3 font-mono text-sm text-white placeholder-slate-500 focus:outline-none"
+                />
+                <span class="flex items-center px-3.5 bg-slate-900/90 border-l border-slate-800 font-mono text-xs sm:text-sm text-emerald-300 select-none">
+                  @schiller.engineer
+                </span>
+              </div>
+              <p id="inputHint" class="text-xs text-slate-400">
+                Zieladresse: <span id="fullEmailPreview" class="font-mono text-slate-200">sascha@schiller.engineer</span>
+              </p>
+            </div>
+
+            <!-- Vorschau 1: GnuPG Lookup-Befehl -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-300">GnuPG Lookup-Befehl</span>
+                <button
+                  type="button"
+                  id="copyGpgBtn"
+                  class="text-xs font-medium text-emerald-400 hover:text-emerald-300 px-2.5 py-1 rounded-md hover:bg-emerald-500/10 transition-colors"
+                >
+                  Kopieren
+                </button>
+              </div>
+              <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 font-mono text-xs sm:text-sm text-emerald-300 overflow-x-auto">
+                <code id="gpgCommandOutput">gpg --locate-external-keys sascha@schiller.engineer</code>
+              </div>
+            </div>
+
+            <!-- Vorschau 2: Berechneter WKD-Pfad (SHA-1 + Z-Base32) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-300">Berechneter WKD-Abrufpfad</span>
+                <button
+                  type="button"
+                  id="copyWkdUrlBtn"
+                  class="text-xs font-medium text-cyan-400 hover:text-cyan-300 px-2.5 py-1 rounded-md hover:bg-cyan-500/10 transition-colors"
+                >
+                  Kopieren
+                </button>
+              </div>
+              <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 font-mono text-xs text-cyan-300 break-all leading-relaxed">
+                <code id="wkdUrlOutput">https://openpgpkey.schiller.engineer/.well-known/openpgpkey/schiller.engineer/hu/...</code>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+                <div class="rounded-lg bg-slate-950/70 border border-slate-800/80 p-2.5">
+                  <span class="text-slate-400 block mb-0.5">SHA-1 (Hex über Local-Part)</span>
+                  <span id="sha1HexOutput" class="font-mono text-[11px] text-slate-300 break-all">berechne…</span>
+                </div>
+                <div class="rounded-lg bg-slate-950/70 border border-slate-800/80 p-2.5">
+                  <span class="text-slate-400 block mb-0.5">Z-Base32 Hash (32 Zeichen)</span>
+                  <span id="zbase32Output" class="font-mono text-[11px] text-emerald-300 break-all">berechne…</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Erläuterung zum Hash-Verfahren -->
+            <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-3.5 text-xs text-slate-400 leading-relaxed">
+              <strong class="text-slate-200 font-medium">So entsteht der Hash-Pfad:</strong>
+              Der Local-Part wird in Kleinbuchstaben umgewandelt, mit <strong class="text-slate-300">SHA-1</strong> gehasht (20 Bytes / 160 Bit) und anschließend mit dem <strong class="text-slate-300">Z-Base-32-Alphabet</strong> (<span class="font-mono text-slate-300">ybndrfg8ejkmcpqxot1uwisza345h769</span>) in einen 32-stelligen String kodiert, der unter <span class="font-mono text-slate-300">/hu/&lt;hash&gt;</span> abgefragt wird.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abschnitt 1: Was ist ein Web Key Directory (WKD)? -->
+    <section id="ueberblick" class="border-t border-slate-800/80 bg-slate-900/30 py-14 sm:py-18">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-3xl space-y-3">
+          <p class="font-mono text-xs uppercase tracking-wider text-emerald-400">01 / Überblick</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Was ist ein Web Key Directory (WKD)?
+          </h2>
+          <p class="text-slate-300 text-base leading-relaxed">
+            Einfachere OpenPGP-Schlüsselsuche für eine sichere E-Mail-Kommunikation: In der sich ständig weiterentwickelnden Welt der digitalen Sicherheit bleibt OpenPGP eine der zuverlässigsten Methoden zur Verschlüsselung von E-Mails und zur Gewährleistung einer sicheren Kommunikation. Eine anhaltende Herausforderung war jedoch bisher die Schlüsselsuche (Key Discovery): Wie können Nutzer einfach und zuverlässig die öffentlichen Schlüssel des jeweils anderen finden und verifizieren?
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 space-y-3">
+            <h3 class="text-lg font-semibold text-white">Standardisierte Verteilung über HTTPS</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Das Web Key Directory (WKD) ist eine standardisierte Methode zur Verteilung öffentlicher OpenPGP-Schlüssel über HTTPS. Es ermöglicht Nutzern, den richtigen öffentlichen Schlüssel zu einer E-Mail-Adresse einfach abzurufen, ohne auf herkömmliche Keyserver angewiesen zu sein. Anstatt dass Nutzer Schlüssel manuell suchen und verifizieren müssen, automatisiert WKD diesen Prozess und macht die Verschlüsselung nahtlos.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 space-y-3">
+            <h3 class="text-lg font-semibold text-white">Verzeichnisstruktur statt manueller Austausch</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              WKD funktioniert, indem der öffentliche Schlüssel eines Nutzers auf einem Webserver unter einer bestimmten Verzeichnisstruktur gehostet wird. E-Mail-Clients und OpenPGP-Software können dieses Verzeichnis dann abfragen, um bei Bedarf den richtigen Schlüssel abzurufen. Dies beseitigt die Komplexität des manuellen Schlüsselaustauschs und erhöht die Sicherheit, indem das Risiko von Schlüsselverwechslungen oder Identitätsdiebstahl reduziert wird.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abschnitt 2: Funktionsweise in 4 Schritten -->
+    <section id="funktionsweise" class="border-t border-slate-800/80 py-14 sm:py-18">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-3xl space-y-3">
+          <p class="font-mono text-xs uppercase tracking-wider text-cyan-400">02 / Funktionsweise</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Wie WKD mit OpenPGP und E-Mail-Clients zusammenarbeitet
+          </h2>
+          <p class="text-slate-300 text-base leading-relaxed">
+            WKD vereinfacht die Schlüsselsuche in vier klaren Schritten. Viele moderne OpenPGP-kompatible E-Mail-Clients – wie etwa <strong class="text-white">Thunderbird</strong> und <strong class="text-white">GnuPG</strong> – unterstützen WKD direkt. Wenn eine Domain korrekt konfiguriert ist, lassen sich Schlüssel automatisch und ohne zusätzlichen Aufwand finden.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Schritt 1 -->
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 font-mono text-sm font-bold text-emerald-300">
+                1
+              </div>
+              <h3 class="text-base font-semibold text-white">Versandwunsch</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Ein Nutzer möchte eine verschlüsselte E-Mail senden: Der E-Mail-Client des Absenders prüft, ob der öffentliche Schlüssel des Empfängers über WKD verfügbar ist.
+              </p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 pt-2 border-t border-slate-800/80">
+              Trigger: E-Mail verfassen
+            </div>
+          </div>
+
+          <!-- Schritt 2 -->
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 font-mono text-sm font-bold text-cyan-300">
+                2
+              </div>
+              <h3 class="text-base font-semibold text-white">Schlüsselabfrage (Key Lookup)</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Der Client fragt die Domain des Empfängers ab (z. B. <span class="font-mono text-xs text-cyan-300 break-all">https://openpgpkey.schiller.engineer/.well-known/openpgpkey/</span>), um den öffentlichen Schlüssel zu finden.
+              </p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 pt-2 border-t border-slate-800/80">
+              Protokoll: HTTPS GET
+            </div>
+          </div>
+
+          <!-- Schritt 3 -->
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 font-mono text-sm font-bold text-emerald-300">
+                3
+              </div>
+              <h3 class="text-base font-semibold text-white">Schlüsselabruf (Key Retrieval)</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Wenn der Schlüssel existiert, wird er automatisch heruntergeladen und für die Verschlüsselung verwendet.
+              </p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 pt-2 border-t border-slate-800/80">
+              Format: OpenPGP Key
+            </div>
+          </div>
+
+          <!-- Schritt 4 -->
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 font-mono text-sm font-bold text-cyan-300">
+                4
+              </div>
+              <h3 class="text-base font-semibold text-white">Sichere Kommunikation</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Der Absender kann die E-Mail nun mit dem verifizierten Schlüssel verschlüsseln und so eine sichere Kommunikation gewährleisten.
+              </p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 pt-2 border-t border-slate-800/80">
+              Ergebnis: Ende-zu-Ende-Schutz
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abschnitt 3: Vorteile & Einschränkungen -->
+    <section id="vor-und-nachteile" class="border-t border-slate-800/80 bg-slate-900/30 py-14 sm:py-18">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="max-w-3xl space-y-3">
+          <p class="font-mono text-xs uppercase tracking-wider text-emerald-400">03 / Einordnung</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Vorteile und Einschränkungen von WKD
+          </h2>
+          <p class="text-slate-300 text-base leading-relaxed">
+            WKD macht OpenPGP im Alltag deutlich praktischer, bringt aber zugleich architektonische Rahmenbedingungen und Grenzen mit sich.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Vorteile -->
+          <div class="rounded-2xl bg-slate-900/85 border border-emerald-500/25 p-6 sm:p-7 space-y-5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <h3 class="text-xl font-bold text-white">Vorteile der Nutzung von WKD</h3>
+            </div>
+
+            <ol class="space-y-4 text-sm text-slate-300 leading-relaxed">
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-emerald-400 shrink-0">1.</span>
+                <div>
+                  <strong class="text-white">Vereinfacht die Schlüsselsuche:</strong> Nutzer müssen Schlüssel nicht mehr manuell hochladen, suchen oder per E-Mail bzw. über Drittanbieter-Keyserver austauschen.
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-emerald-400 shrink-0">2.</span>
+                <div>
+                  <strong class="text-white">Sicherere Schlüsselverifizierung:</strong> Da die Schlüssel direkt vom HTTPS-geschützten Server der Domain abgerufen werden, wird das Risiko von Man-in-the-Middle-Angriffen (MITM) erheblich reduziert.
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-emerald-400 shrink-0">3.</span>
+                <div>
+                  <strong class="text-white">Verbesserter Datenschutz:</strong> Im Gegensatz zu öffentlichen Keyservern legt WKD nicht die gesamte Schlüsseldatenbank für jeden Suchenden offen. Das erschwert es Angreifern, E-Mail-Adressen und Schlüssel massenhaft abzugreifen.
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-emerald-400 shrink-0">4.</span>
+                <div>
+                  <strong class="text-white">Geringere Abhängigkeit von Keyservern:</strong> Herkömmliche OpenPGP-Keyserver hatten oft mit veralteten Schlüsseln und Spam-Problemen zu kämpfen. WKD bietet eine kontrolliertere und vertrauenswürdigere Verteilungsmethode.
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-emerald-400 shrink-0">5.</span>
+                <div>
+                  <strong class="text-white">Einfache Automatisierung:</strong> E-Mail-Clients können Schlüssel automatisch abrufen, wodurch das Verschlüsseln so nahtlos wird wie das Senden einer normalen E-Mail.
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Einschränkungen -->
+          <div class="rounded-2xl bg-slate-900/85 border border-amber-500/25 p-6 sm:p-7 space-y-5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <h3 class="text-xl font-bold text-white">Einschränkungen und Herausforderungen von WKD</h3>
+            </div>
+
+            <ol class="space-y-4 text-sm text-slate-300 leading-relaxed">
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-amber-400 shrink-0">1.</span>
+                <div>
+                  <strong class="text-white">Erfordert Domain-Kontrolle:</strong> Nur der Domain-Inhaber kann WKD einrichten und pflegen. Einzelpersonen können ihre Schlüssel also nicht unabhängig veröffentlichen, es sei denn, ihr E-Mail-Anbieter unterstützt WKD.
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-amber-400 shrink-0">2.</span>
+                <div>
+                  <strong class="text-white">Nicht universell verbreitet:</strong> Obwohl viele moderne E-Mail-Clients WKD unterstützen, ist es noch nicht in allen OpenPGP-Implementierungen flächendeckend integriert.
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-amber-400 shrink-0">3.</span>
+                <div>
+                  <strong class="text-white">Kein Widerrufs-Management (Revocation Handling):</strong> WKD bietet keine einfache Möglichkeit, Informationen über widerrufene Schlüssel zu verteilen. Das macht es schwierig, Nutzer zu informieren, wenn ein Schlüssel kompromittiert oder ersetzt wurde.
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-amber-400 shrink-0">4.</span>
+                <div>
+                  <strong class="text-white">Serverkonfiguration erforderlich:</strong> Die Einrichtung von WKD erfordert technisches Fachwissen, darunter die Konfiguration von HTTPS, das Anlegen der korrekten Verzeichnisstruktur und die Verwaltung der Schlüssel-Uploads.
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="font-mono font-semibold text-amber-400 shrink-0">5.</span>
+                <div>
+                  <strong class="text-white">Abhängigkeit von HTTPS:</strong> Wenn eine Domain kein HTTPS unterstützt oder der WKD-Dienst nicht ordnungsgemäß gewartet wird, schlägt der Schlüsselabruf fehl.
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Fazit-Box -->
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 border border-slate-800 p-6 sm:p-8 space-y-4">
+          <h3 class="text-xl font-bold text-white">Fazit: Ist WKD die Zukunft der OpenPGP-Schlüsselsuche?</h3>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Das Web Key Directory ist ein Wendepunkt für die Verbreitung von OpenPGP. Durch die Automatisierung der Schlüsselsuche, die Verbesserung der Sicherheit und den Wegfall des komplexen manuellen Austauschs macht WKD verschlüsselte E-Mails für den Durchschnittsnutzer deutlich zugänglicher. Obwohl es noch Herausforderungen gibt – insbesondere bei der Verbreitung und der Verwaltung von Schlüsselwiderrufen – überwiegen die Vorteile bei Weitem.
+          </p>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Für Organisationen und Domain-Inhaber, die eine nahtlose und sichere E-Mail-Verschlüsselung anbieten möchten, ist die Einrichtung von WKD eine lohnende Investition. Da immer mehr E-Mail-Anbieter und OpenPGP-Anwendungen WKD übernehmen, hat es das Potenzial, zum Standard für die sichere Schlüsselverteilung im OpenPGP-Ökosystem zu werden.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer mit Bezug zu schiller.engineer sowie MTA-STS / TLS-RPT -->
+  <footer class="relative z-10 border-t border-slate-800/90 bg-slate-950 py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-1.5">
+        <div class="font-mono text-sm font-semibold text-white">
+          openpgpkey.schiller.engineer <span class="text-slate-500">·</span> <span class="text-slate-400">schiller.engineer</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+          Inhaltsverschlüsselung via OpenPGP (WKD) ergänzt die Transportsicherheit zwischen Mailservern mittels <strong class="text-slate-200">MTA-STS</strong> (RFC 8461) und <strong class="text-slate-200">TLS-RPT</strong> (RFC 8460).
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+        <span class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-emerald-300">
+          WKD · /.well-known/openpgpkey/
+        </span>
+        <span class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-cyan-300">
+          MTA-STS + TLS-RPT
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast-Benachrichtigung statt alert() -->
+  <div
+    id="toastMessage"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 rounded-xl bg-slate-800 border border-emerald-500/40 px-4 py-2.5 text-xs sm:text-sm font-medium text-emerald-200 shadow-xl"
+  >
+    Kopiert
+  </div>
+
+  <script>
+    /**
+     * Berechnet den SHA-1-Digest einer UTF-8-Zeichenkette und gibt ihn als
+     * Kleinbuchstaben-Hex-String zurück. Verwendet Web Crypto API falls verfügbar,
+     * mit einem eigenständigen FIPS-180-4-Fallback für nicht-HTTPS-/lokale Kontexte.
+     */
+    async function sha1Hex(str) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(str);
+
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const hashBuffer = await window.crypto.subtle.digest('SHA-1', data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+        } catch (_err) {
+          // Fallback auf reine JS-Implementierung
+        }
+      }
+
+      return sha1HexFallback(data);
+    }
+
+    /**
+     * Reine JavaScript-Implementierung von SHA-1 (RFC 3174) als zuverlässiger Fallback.
+     */
+    function sha1HexFallback(bytes) {
+      function rol(n, b) {
+        return ((n << b) | (n >>> (32 - b))) >>> 0;
+      }
+
+      const bitLen = bytes.length * 8;
+      const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+      const padded = new Uint8Array(paddedLen);
+      padded.set(bytes);
+      padded[bytes.length] = 0x80;
+
+      const view = new DataView(padded.buffer);
+      // 64-Bit Big-Endian Nachrichtenlänge ans Ende schreiben
+      const highBits = Math.floor(bitLen / 0x100000000);
+      const lowBits = bitLen >>> 0;
+      view.setUint32(paddedLen - 8, highBits, false);
+      view.setUint32(paddedLen - 4, lowBits, false);
+
+      let h0 = 0x67452301;
+      let h1 = 0xefcdab89;
+      let h2 = 0x98badcfe;
+      let h3 = 0x10325476;
+      let h4 = 0xc3d2e1f0;
+
+      const w = new Uint32Array(80);
+
+      for (let offset = 0; offset < paddedLen; offset += 64) {
+        for (let i = 0; i < 16; i++) {
+          w[i] = view.getUint32(offset + i * 4, false);
+        }
+        for (let i = 16; i < 80; i++) {
+          w[i] = rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+        }
+
+        let a = h0;
+        let b = h1;
+        let c = h2;
+        let d = h3;
+        let e = h4;
+
+        for (let i = 0; i < 80; i++) {
+          let f = 0;
+          let k = 0;
+          if (i < 20) {
+            f = (b & c) | (~b & d);
+            k = 0x5a827999;
+          } else if (i < 40) {
+            f = b ^ c ^ d;
+            k = 0x6ed9eba1;
+          } else if (i < 60) {
+            f = (b & c) | (b & d) | (c & d);
+            k = 0x8f1bbcdc;
+          } else {
+            f = b ^ c ^ d;
+            k = 0xca62c1d6;
+          }
+
+          const temp = (rol(a, 5) + f + e + k + w[i]) >>> 0;
+          e = d;
+          d = c;
+          c = rol(b, 30);
+          b = a;
+          a = temp;
+        }
+
+        h0 = (h0 + a) >>> 0;
+        h1 = (h1 + b) >>> 0;
+        h2 = (h2 + c) >>> 0;
+        h3 = (h3 + d) >>> 0;
+        h4 = (h4 + e) >>> 0;
+      }
+
+      return [h0, h1, h2, h3, h4]
+        .map((n) => n.toString(16).padStart(8, '0'))
+        .join('');
+    }
+
+    /**
+     * Kodiert einen Hex-String (20 Bytes / 160 Bit) gemäß RFC 9580 / WKD mit
+     * dem Z-Base-32-Alphabet ("ybndrfg8ejkmcpqxot1uwisza345h769") zu 32 Zeichen.
+     */
+    function hexToZBase32(hex) {
+      const alphabet = 'ybndrfg8ejkmcpqxot1uwisza345h769';
+      const bytes = [];
+      for (let i = 0; i < hex.length; i += 2) {
+        bytes.push(parseInt(hex.slice(i, i + 2), 16));
+      }
+
+      let output = '';
+      let buffer = 0;
+      let bitsLeft = 0;
+
+      for (const byte of bytes) {
+        buffer = (buffer << 8) | byte;
+        bitsLeft += 8;
+        while (bitsLeft >= 5) {
+          bitsLeft -= 5;
+          const index = (buffer >>> bitsLeft) & 0x1f;
+          output += alphabet[index];
+        }
+      }
+
+      if (bitsLeft > 0) {
+        const index = (buffer << (5 - bitsLeft)) & 0x1f;
+        output += alphabet[index];
+      }
+
+      // WKD-Hashes für SHA-1 haben stets exakt 32 Z-Base32-Zeichen
+      return output.slice(0, 32);
+    }
+
+    /**
+     * Bereinigt den eingegebenen Local-Part (falls jemand versehentlich "@..." mit eintippt).
+     */
+    function sanitizeLocalPart(rawValue) {
+      const trimmed = (rawValue || '').trim().toLowerCase();
+      if (!trimmed) return 'sascha';
+      const atIndex = trimmed.indexOf('@');
+      const local = atIndex >= 0 ? trimmed.slice(0, atIndex) : trimmed;
+      return local || 'sascha';
+    }
+
+    /**
+     * Zeigt eine dezente Statusmeldung am unteren Bildschirmrand an.
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastMessage');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 2200);
+    }
+
+    /**
+     * Kopiert Text in die Zwischenablage mit Fallback über execCommand.
+     */
+    function copyText(text, successMessage) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(successMessage || 'In die Zwischenablage kopiert'),
+          () => fallbackCopy(text, successMessage)
+        );
+      } else {
+        fallbackCopy(text, successMessage);
+      }
+    }
+
+    function fallbackCopy(text, successMessage) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(successMessage || 'In die Zwischenablage kopiert');
+      } catch (_err) {
+        showToast('Kopieren fehlgeschlagen');
+      }
+    }
+
+    /**
+     * Aktualisiert den GnuPG-Befehl, den SHA-1-Hash und den WKD-Abrufpfad.
+     */
+    async function updateWkdBuilder() {
+      const inputEl = document.getElementById('localPartInput');
+      const fullEmailEl = document.getElementById('fullEmailPreview');
+      const gpgCmdEl = document.getElementById('gpgCommandOutput');
+      const wkdUrlEl = document.getElementById('wkdUrlOutput');
+      const sha1HexEl = document.getElementById('sha1HexOutput');
+      const zbase32El = document.getElementById('zbase32Output');
+
+      if (!inputEl || !gpgCmdEl || !wkdUrlEl) return;
+
+      const localPart = sanitizeLocalPart(inputEl.value);
+      const fullEmail = `${localPart}@schiller.engineer`;
+      const gpgCommand = `gpg --locate-external-keys ${fullEmail}`;
+
+      if (fullEmailEl) fullEmailEl.textContent = fullEmail;
+      gpgCmdEl.textContent = gpgCommand;
+
+      const hexDigest = await sha1Hex(localPart);
+      const zbase32Hash = hexToZBase32(hexDigest);
+      const wkdUrl = `https://openpgpkey.schiller.engineer/.well-known/openpgpkey/schiller.engineer/hu/${zbase32Hash}`;
+
+      wkdUrlEl.textContent = wkdUrl;
+      if (sha1HexEl) sha1HexEl.textContent = hexDigest;
+      if (zbase32El) zbase32El.textContent = zbase32Hash;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const inputEl = document.getElementById('localPartInput');
+      const copyGpgBtn = document.getElementById('copyGpgBtn');
+      const copyWkdUrlBtn = document.getElementById('copyWkdUrlBtn');
+
+      if (inputEl) {
+        inputEl.addEventListener('input', () => {
+          updateWkdBuilder();
+        });
+      }
+
+      if (copyGpgBtn) {
+        copyGpgBtn.addEventListener('click', () => {
+          const cmd = document.getElementById('gpgCommandOutput')?.textContent || '';
+          copyText(cmd, 'GnuPG-Befehl kopiert');
+        });
+      }
+
+      if (copyWkdUrlBtn) {
+        copyWkdUrlBtn.addEventListener('click', () => {
+          const url = document.getElementById('wkdUrlOutput')?.textContent || '';
+          copyText(url, 'WKD-Abruf-URL kopiert');
+        });
+      }
+
+      updateWkdBuilder();
+    });
+  </script>
+</body>
+</html>
