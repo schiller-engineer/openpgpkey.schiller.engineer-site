@@ -42,7 +42,7 @@ WKD bietet mehrere Vorteile, die OpenPGP für die alltägliche E-Mail-Verschlüs
 
 5. Einfache Automatisierung: E-Mail-Clients können Schlüssel automatisch abrufen, wodurch das Verschlüsseln so nahtlos wird wie das Senden einer normalen E-Mail.
 
-Einschränkungen und Herausforderungen von WKD
+# Einschränkungen und Herausforderungen von WKD
 
 Trotz seiner Vorteile ist WKD nicht ohne Nachteile:
 
